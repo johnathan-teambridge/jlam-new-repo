@@ -5,7 +5,7 @@ import styles from './AILoader.module.css';
 
 export type AILoaderSize    = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type AILoaderVariant = 'gradient' | 'gradient-fill' | 'inverse' | 'inverse-light' | 'stroke' | 'stroke-light';
-export type AILoaderState   = 'loading' | 'ready' | 'responding';
+export type AILoaderState   = 'loading' | 'ready';
 
 const SIZE_PX: Record<AILoaderSize, number> = {
   xs: 16, sm: 24, md: 32, lg: 48, xl: 64,
@@ -65,12 +65,8 @@ export const AILoader = forwardRef<SVGSVGElement, AILoaderProps>(
         className={clsx(styles.root, styles[`variant-${variant}`], styles[`state-${state}`], className)}
         style={style}
         data-state={state}
-        aria-label={ariaLabel ?? (
-          state === 'ready'      ? 'AI ready for input' :
-          state === 'responding' ? 'AI responding'       :
-          'Loading'
-        )}
-        aria-live={(state === 'ready' || state === 'responding') ? 'polite' : undefined}
+        aria-label={ariaLabel ?? (state === 'ready' ? 'AI ready for input' : 'Loading')}
+        aria-live={state === 'ready' ? 'polite' : undefined}
         role="status"
         {...props}
       >

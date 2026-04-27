@@ -1,0 +1,353 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AIActivityTrail · Teambridge AI
+   Header (clickable summary) + collapsible body of step rows. All animations
+   collapse under prefers-reduced-motion.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Root ────────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font-family: var(--font-sans);
+  color: var(--color-content-secondary);
+}
+
+/* ── Header — clickable summary row ──────────────────────────────────── */
+.header {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: inherit;
+  text-align: left;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+.header:hover {
+  background: var(--color-bg-secondary);
+  color: var(--color-content-primary);
+}
+
+.header:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-ring-focus);
+}
+
+/* ── Header summary text ─────────────────────────────────────────────── */
+.headerSummary {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Live state — flowing AI gradient across the summary text.
+   Two-color cycle (purple ↔ blue) with the same color at both ends so
+   the 200%-wide tile loops seamlessly when background-position cycles.
+   No teal — the summary keeps a tighter, more "AI brand" feel without
+   the cyan stop.
+
+   Color stops match the brand purple / blue used in --gradient-ai. If
+   that token changes, update these to stay in lockstep. */
+.root[data-state="live"] .headerSummary {
+  background: linear-gradient(
+    90deg,
+    #8C4FE2   0%,
+    #446CFF  50%,
+    #8C4FE2 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  /* Transparent foreground lets the gradient show through the glyph
+     shapes. -webkit-text-fill-color is the Safari-specific override. */
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: aiTrailSummaryFlow 4000ms linear infinite;
+}
+
+/* Hover-recolor still applies to non-live states; for the live state the
+   shimmer keeps painting and we don't override it. */
+.root[data-state="live"] .header:hover .headerSummary {
+  /* No-op — keep the shimmer visible on hover too. */
+}
+
+/* Bg-position decreasing → bg slides rightward, so visible colors move
+   left-to-right across the text. -200% over one cycle equals one full
+   tile of the seamless 5-stop gradient, so the loop is invisible. */
+@keyframes aiTrailSummaryFlow {
+  from { background-position:    0% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ── Header chevron ──────────────────────────────────────────────────── */
+.headerChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-content-tertiary);
+  transition: transform var(--duration-base) var(--ease-out);
+  transform: rotate(-90deg); /* collapsed: pointing right */
+}
+.headerChevronExpanded {
+  transform: rotate(0deg);   /* expanded: pointing down */
+}
+
+/* ── Body — collapsible region ───────────────────────────────────────────
+   Grid-template-rows animates the row height without JS measurement. The
+   inner clipper has `overflow: hidden; min-height: 0` so it can be
+   squeezed to a true 0; all padding / border / margin live one layer
+   deeper on `.bodyContent` so they don't keep the row open when collapsed. */
+.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base) var(--ease-out);
+}
+.bodyExpanded  { grid-template-rows: 1fr; }
+.bodyCollapsed { grid-template-rows: 0fr; }
+
+.bodyInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.bodyContent {
+  /* Small left indent so the timeline border-left sits visually inset
+     from the trail's outer edge, separating the body content from the
+     summary line above. */
+  margin-left: 6.5px;
+  margin-top: var(--space-1);
+  border-left: 1px solid var(--color-border-opaque);
+  /* Internal padding — separates the timeline rule from step content. */
+  padding-left: var(--space-2);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Step row ────────────────────────────────────────────────────────── */
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-content-secondary);
+  transition: color var(--duration-fast);
+}
+
+.step-pending  { color: var(--color-content-tertiary); }
+.step-active   { color: var(--color-content-primary); }
+.step-done     { color: var(--color-content-secondary); }
+.step-error    { color: var(--color-error-content); }
+
+/* ── Step icon ───────────────────────────────────────────────────────── */
+.stepIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;            /* optical alignment with first text line */
+  color: currentColor;
+}
+
+/* Pulse on the icon while the step is active AND the parent trail is live.
+   Subtle — opacity only — so it reads as "in progress" without looking
+   like a load spinner. */
+.stepAnimating .stepIcon {
+  animation: aiTrailStepPulse 1400ms var(--ease-default) infinite;
+}
+
+@keyframes aiTrailStepPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* ── Step body — flex column so label/detail row, pill, and sub-list
+   stack as separate rows with consistent vertical rhythm. ─────────────── */
+.stepBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  word-break: break-word;
+}
+
+/* Head row — keeps label + optional " · detail" on the same inline line. */
+.stepHead {
+  display: inline;
+}
+
+.stepLabel { /* inherits typography from .step */ }
+
+.stepSeparator {
+  color: var(--color-content-tertiary);
+}
+
+.stepDetail {
+  color: var(--color-content-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Sub-activity pill toggle ───────────────────────────────────────────
+   Pill-shaped affordance that announces "there are sub-steps here" and
+   toggles the collapsible region below. Always visible when a step has
+   sub-activities; the chevron rotates to signal expand/collapse state. */
+.subToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  /* Vertical spacing above the pill comes from .stepBody's flex `gap`,
+     which guarantees a consistent 8px row regardless of step-text length.
+     Asymmetric horizontal padding — extra 2px on the left so the count
+     text isn't crowded by the rounded edge; right side stays tight to
+     the chevron. */
+  padding: 0 var(--space-1) 0 6px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-opaque);
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-content-tertiary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-default),
+    color      var(--duration-fast) var(--ease-default),
+    border-color var(--duration-fast) var(--ease-default);
+}
+
+.subToggle:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-content-secondary);
+  border-color: var(--color-border-opaque);
+}
+
+.subToggle:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-ring-focus);
+}
+
+.subToggleCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.subToggleChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  transition: transform var(--duration-base) var(--ease-out);
+  /* Collapsed (default): chevron points right. */
+  transform: rotate(-90deg);
+}
+
+.subToggle[data-expanded] .subToggleChevron {
+  /* Expanded: chevron points down. */
+  transform: rotate(0deg);
+}
+
+/* ── Sub-activity collapsible wrapper ──────────────────────────────────
+   Same `grid-template-rows: 0fr ↔ 1fr` trick as the trail's own body —
+   animates height without JS measurement. The inner clip element clips
+   content while the outer row collapses to a true zero. */
+.subActivityWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base) var(--ease-out);
+}
+
+.subActivityExpanded  { grid-template-rows: 1fr; }
+.subActivityCollapsed { grid-template-rows: 0fr; }
+
+.subActivityClip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Sub-activity list ────────────────────────────────────────────────────
+   Indented log-style lines beneath a step's primary label. Each line uses
+   monospace type to read as runtime trace output (file paths, identifiers,
+   counts) and animates in with a clip-path typewriter reveal — but only
+   while the parent trail is `live`. Append-only is the intended usage;
+   reordering will re-trigger animations on existing rows.                  */
+.subActivityList {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subActivity {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--line-height-snug);
+  color: var(--color-content-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Typewriter reveal — clip-path inset shrinks from the right edge to zero.
+   `steps()` timing function makes the reveal feel discrete (per-character)
+   rather than smooth, matching the "typing motion" the consumer expects.
+   Only runs while the parent <AIActivityTrail> is in its `live` state —
+   once `data-animating` is removed, new mounts skip the animation entirely. */
+.subActivityList[data-animating] .subActivity {
+  animation: aiTrailSubActivityType 700ms steps(36, end) both;
+}
+
+@keyframes aiTrailSubActivityType {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .headerChevron,
+  .subActivityWrap,
+  .subToggleChevron              { transition: none; }
+  .root[data-state="live"] .headerSummary,
+  .stepAnimating .stepIcon       { animation: none; }
+
+  /* Without the shimmer animation, fall back to a static secondary color
+     so the text doesn't render transparent. */
+  .root[data-state="live"] .headerSummary {
+    background: none;
+    color: var(--color-content-secondary);
+    -webkit-text-fill-color: var(--color-content-secondary);
+  }
+
+  /* Swap the typewriter for a plain fade so reveal is still discoverable
+     but motion is reduced to opacity only. */
+  .subActivityList[data-animating] .subActivity {
+    animation: aiTrailSubActivityFade 200ms var(--ease-out) both;
+  }
+  @keyframes aiTrailSubActivityFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}

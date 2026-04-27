@@ -13,6 +13,47 @@ export type { AILoaderProps, AILoaderSize, AILoaderVariant, AILoaderState } from
 export { AICoreButton } from './components/ai';
 export type { AICoreButtonProps, AICoreButtonSize } from './components/ai';
 
+export { AIAvatar } from './components/ai';
+export type { AIAvatarProps, AIAvatarSize } from './components/ai';
+
+export { AIComposer, AIComposerInput } from './components/ai';
+export type { AIComposerProps, AIComposerInputProps } from './components/ai';
+
+export {
+  AIThread,
+  AIAssistantMessage,
+  AIUserMessage,
+  AILabel,
+  AITimestamp,
+} from './components/ai';
+export type {
+  AIThreadProps,
+  AIThreadDensity,
+  AIThreadPadding,
+  AIAssistantMessageProps,
+  AIUserMessageProps,
+  AILabelProps,
+  AILabelAlign,
+  AITimestampProps,
+  AITimestampAlign,
+} from './components/ai';
+
+export { AIActivityTrail, AIActivityStep } from './components/ai';
+export type {
+  AIActivityTrailProps,
+  AIActivityTrailState,
+  AIActivityStepProps,
+  AIActivityStepType,
+  AIActivityStepStatus,
+} from './components/ai';
+
+export { AIMessageActions } from './components/ai';
+export type {
+  AIMessageActionsProps,
+  AIMessageActionsVisibility,
+  AIMessageActionsAlign,
+} from './components/ai';
+
 export { DataCard } from './components/DataCard';
 export type { DataCardProps, DataCardColor } from './components/DataCard';
 
@@ -42,6 +83,14 @@ export type { BadgeProps, BadgeVariant } from './components/Badge';
 
 export { Breadcrumb } from './components/Breadcrumb';
 export type { BreadcrumbProps, BreadcrumbItem, BreadcrumbSeparator } from './components/Breadcrumb';
+
+export { Accordion, AccordionItem } from './components/Accordion';
+export type {
+  AccordionProps,
+  AccordionItemProps,
+  AccordionType,
+  AccordionSize,
+} from './components/Accordion';
 
 export { Button } from './components/Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './components/Button';

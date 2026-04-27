@@ -520,6 +520,7 @@
   --shadow-ring-focus:   0 0 0 3px var(--color-bg-focus-ring);
   --shadow-ring-error:   0 0 0 3px var(--color-bg-error-ring);
   --shadow-ring-success: 0 0 0 3px var(--color-bg-success-ring);
+  --shadow-ring-ai:      0 0 0 3px var(--color-bg-ai-ring);
 
   /* ── Z-index ─────────────────────────────────────────────────────────────── */
   --z-base:     0;
@@ -538,6 +539,7 @@
   --color-bg-slate-ring:   color-mix(in srgb, var(--Alloy-slate-900) 12%, transparent);
   --color-bg-error-ring:   color-mix(in srgb, var(--Alloy-red-500)   12%, transparent);
   --color-bg-success-ring: color-mix(in srgb, var(--Alloy-green-500) 12%, transparent);
+  --color-bg-ai-ring:      color-mix(in srgb, var(--Alloy-purple-500) 15%, transparent);
 
   /* ── Transitions ─────────────────────────────────────────────────────────── */
   --duration-fast:  100ms;
@@ -628,6 +630,7 @@
     --color-bg-slate-ring:   color-mix(in srgb, var(--Alloy-slate-200) 15%, transparent);
     --color-bg-error-ring:   color-mix(in srgb, var(--Alloy-red-400)   18%, transparent);
     --color-bg-success-ring: color-mix(in srgb, var(--Alloy-green-400) 18%, transparent);
+    --color-bg-ai-ring:      color-mix(in srgb, var(--Alloy-purple-400) 18%, transparent);
 
     /* Inverse — flipped for dark mode (light fills / dark text) */
     --color-bg-inverse-primary:   var(--Alloy-white);

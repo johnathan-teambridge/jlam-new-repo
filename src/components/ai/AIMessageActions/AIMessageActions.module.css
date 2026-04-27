@@ -1,0 +1,73 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AIMessageActions · Teambridge AI
+   Horizontal action cluster beneath a message. Two visibility modes:
+   `always` (visible at rest) and `hover` (fades in on parent hover/focus).
+   The hover behavior leans on the parent <AIAssistantMessage> establishing
+   a :hover scope — no JS required.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* Slight pull-up so the actions hug the message above without an extra
+     stack gap from the AIThread's flex container. The thread's `gap` still
+     applies at the block level — this only tightens within the message
+     group itself. */
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.align-start { align-self: flex-start; justify-content: flex-start; }
+.align-end   { align-self: flex-end;   justify-content: flex-end; }
+
+/* ── Hover-reveal mode ───────────────────────────────────────────────────
+   When inside a <AIAssistantMessage> or <AIUserMessage>, those blocks
+   already use `position: relative` + `:hover` for the timestamp reveal.
+   We piggyback on the same scope: actions are hidden at rest and fade in
+   when the *previous* message block (or the actions container itself) is
+   hovered/focused.
+
+   The ":has(+) " selector lets us keep the actions outside the message
+   block in the DOM (so they don't enlarge the bubble) while still being
+   visually grouped. The most reliable pattern across browsers is to make
+   the ENCLOSING parent (the AIThread row group) drive the reveal. We use
+   :hover on a container if the caller wraps; otherwise we fall back to
+   self-hover, which still works since the buttons themselves get hover.   */
+
+.hover {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity   var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* Fade in when the actions cluster itself is hovered or focused (caller
+   already has the buttons inside) … */
+.hover:hover,
+.hover:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* … and when the *immediately preceding* message block is hovered. The
+   adjacent-sibling combinator on :hover gives us message-driven reveal
+   without needing a wrapper. Both <AIAssistantMessage> and <AIUserMessage>
+   carry `data-author` so we target either author. */
+[data-author]:hover + .hover,
+[data-author]:focus-within + .hover {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hover { transition: opacity var(--duration-base) var(--ease-out); transform: none; }
+  .hover:hover,
+  .hover:focus-within,
+  [data-author]:hover + .hover,
+  [data-author]:focus-within + .hover { transform: none; }
+}

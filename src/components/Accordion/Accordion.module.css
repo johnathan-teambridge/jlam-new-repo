@@ -1,0 +1,239 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Alloy · Accordion
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Group root ───────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font-family: var(--font-sans);
+}
+
+/* Divider between sibling items — applied to the root, suppressed on the last */
+.divider > [data-accordion-item]:not(:last-child) {
+  border-bottom: 1px solid var(--color-border-opaque);
+}
+
+/* ── Item ─────────────────────────────────────────────────────────────────── */
+.item {
+  position: relative;
+  display: block;
+}
+
+/* Disabled item — mute content and block the hit target */
+.item[data-disabled] .label,
+.item[data-disabled] .description,
+.item[data-disabled] .chevron,
+.item[data-disabled] .iconSlot {
+  color: var(--color-content-disabled);
+}
+
+.item[data-disabled] .hitTarget {
+  cursor: not-allowed;
+}
+
+/* ── Sizes — drive min-height, type scale, chevron slot ──────────────────── */
+.size_sm {
+  --accordion-min-height: 36px;
+  --accordion-label-size: var(--text-sm);
+  --accordion-desc-size:  var(--text-xs);
+  --accordion-icon-size:  16px;
+}
+.size_md {
+  --accordion-min-height: 48px;
+  --accordion-label-size: var(--text-base);
+  --accordion-desc-size:  var(--text-sm);
+  --accordion-icon-size:  18px;
+}
+.size_lg {
+  --accordion-min-height: 56px;
+  --accordion-label-size: var(--text-lg);
+  --accordion-desc-size:  var(--text-sm);
+  --accordion-icon-size:  20px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────
+   Layered: a transparent full-row <button> sits underneath, with the visible
+   content drawn on top with pointer-events disabled so clicks fall through.
+   Interactive children inside `.headerContent` opt back into events through
+   `.checkboxWrap` / `.trailingSlot`.                                         */
+.header {
+  position: relative;
+  min-height: var(--accordion-min-height);
+  /* Indentation grows with depth — left padding only */
+  padding-left:  calc(var(--space-3) + (var(--accordion-depth, 0) * var(--space-6)));
+  padding-right: var(--space-3);
+  display: flex;
+  align-items: stretch;
+}
+
+/* The invisible hit target — full row, focus-stop #1 */
+.hitTarget {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+
+.hitTarget:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+  border-radius: var(--radius-sm);
+}
+
+.hitTarget:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible content — overlaid on hit target. Decoration is pointer-inert so
+   clicks pass through to the button. Interactive children re-enable events. */
+.headerContent {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+  min-width: 0;
+}
+
+/* ── Chevron ────────────────────────────────────────────────────────────── */
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-content-secondary);
+  transition: transform var(--duration-base) var(--ease-default),
+              color     var(--duration-base) var(--ease-default);
+  width:  var(--accordion-icon-size);
+  height: var(--accordion-icon-size);
+}
+
+.item[data-expanded] .chevron {
+  transform: rotate(90deg);
+  color: var(--color-content-primary);
+}
+
+/* ── Checkbox wrapper ────────────────────────────────────────────────────
+   Re-enables pointer events for the only header interactive child besides
+   the hit target. Stops click propagation so toggling the checkbox doesn't
+   also toggle the row. */
+.checkboxWrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+/* ── Icon slot ──────────────────────────────────────────────────────────── */
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-content-secondary);
+  width:  var(--accordion-icon-size);
+  height: var(--accordion-icon-size);
+}
+
+.iconSlot > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── Label / description block ──────────────────────────────────────────── */
+.labelBlock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  text-align: left;
+}
+
+.label {
+  font-size: var(--accordion-label-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-content-primary);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.description {
+  font-size: var(--accordion-desc-size);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-content-secondary);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Trailing slot ──────────────────────────────────────────────────────── */
+.trailingSlot {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: var(--space-3);
+  gap: var(--space-2);
+  pointer-events: auto; /* Allow consumers to put interactive content here */
+}
+
+/* ── Body — CSS-only height animation ────────────────────────────────────
+   `grid-template-rows: 0fr ↔ 1fr` with overflow:hidden on inner wrapper.   */
+.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base) var(--ease-default);
+}
+
+.item[data-expanded] .body {
+  grid-template-rows: 1fr;
+}
+
+.bodyInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.bodyContent {
+  /* Indent body content to match the header's left padding so nested rows
+     line up with the parent label. Right padding only when bodyContent
+     has direct text content — children may be other AccordionItems which
+     manage their own padding. */
+  padding-left:  calc(var(--space-3) + (var(--accordion-depth, 0) * var(--space-6)));
+  padding-right: var(--space-3);
+}
+
+/* When the body contains only nested AccordionItems, drop the body's own
+   horizontal padding — the items provide their own per-depth indentation. */
+.bodyContent:has(> [data-accordion-item]) {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+/* Default body padding when it contains free-form content (text, etc.) */
+.bodyContent:not(:has(> [data-accordion-item])) {
+  padding-bottom: var(--space-3);
+  padding-top: 0;
+}
+
+/* Free-form body text inherits the same type scale as the description */
+.bodyContent:not(:has(> [data-accordion-item])) {
+  font-size: var(--accordion-desc-size);
+  color: var(--color-content-secondary);
+  line-height: var(--line-height-relaxed);
+}

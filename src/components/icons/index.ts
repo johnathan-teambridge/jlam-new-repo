@@ -103,6 +103,9 @@ export type { StopIconProps }              from './StopIcon';
 export { RecordingIcon }                   from './RecordingIcon';
 export type { RecordingIconProps }         from './RecordingIcon';
 
+export { FolderIcon }                      from './FolderIcon';
+export type { FolderIconProps }            from './FolderIcon';
+
 export { BankIcon }              from './BankIcon';
 export type { BankIconProps }    from './BankIcon';
 

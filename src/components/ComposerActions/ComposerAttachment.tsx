@@ -11,7 +11,6 @@ type NativeButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'onClick' | 'a
 export interface ComposerAttachmentProps extends NativeButtonProps {
   state: ComposerAttachmentState;
   onSelect?: (files: FileList) => void;
-  onCancelUpload?: () => void;
   /** MIME type / extension filter for the file picker. */
   accept?: string;
   /** Forwarded to `<input multiple />`. Defaults to true (spec: multi-file). */
@@ -24,18 +23,16 @@ export interface ComposerAttachmentProps extends NativeButtonProps {
 }
 
 const STATE_CLASS: Record<ComposerAttachmentState, string> = {
-  idle:      base.attachIdle,
-  uploading: base.attachUploading,
-  disabled:  base.attachDisabled,
-  error:     base.attachError,
+  idle:     base.attachIdle,
+  disabled: base.attachDisabled,
+  error:    base.attachError,
 };
 
 const STATE_LABEL = (state: ComposerAttachmentState, disabledReason?: string, errorMessage?: string): string => {
   switch (state) {
-    case 'idle':      return 'Add attachment';
-    case 'uploading': return 'Uploading, click to cancel';
-    case 'disabled':  return disabledReason ? `Attachments unavailable: ${disabledReason}` : 'Attachments unavailable';
-    case 'error':     return errorMessage ? `Attachment failed: ${errorMessage}` : 'Attachment failed';
+    case 'idle':     return 'Add attachment';
+    case 'disabled': return disabledReason ? `Attachments unavailable: ${disabledReason}` : 'Attachments unavailable';
+    case 'error':    return errorMessage ? `Attachment failed: ${errorMessage}` : 'Attachment failed';
   }
 };
 
@@ -44,7 +41,6 @@ export const ComposerAttachment = forwardRef<HTMLButtonElement, ComposerAttachme
     {
       state,
       onSelect,
-      onCancelUpload,
       accept,
       multiple = true,
       disabledReason,
@@ -59,11 +55,10 @@ export const ComposerAttachment = forwardRef<HTMLButtonElement, ComposerAttachme
     const inputRef = useRef<HTMLInputElement | null>(null);
 
     const handleClick = useCallback(() => {
-      if (state === 'uploading') { onCancelUpload?.(); return; }
       if (state === 'idle' || state === 'error') {
         inputRef.current?.click();
       }
-    }, [state, onCancelUpload]);
+    }, [state]);
 
     const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
@@ -80,7 +75,6 @@ export const ComposerAttachment = forwardRef<HTMLButtonElement, ComposerAttachme
     const tooltipContent =
       state === 'disabled' ? (disabledReason ?? 'Attachments unavailable') :
       state === 'error'    ? (errorMessage   ?? 'Attachment failed') :
-      state === 'uploading' ? 'Click to cancel upload' :
       null;
 
     const button = (
@@ -102,7 +96,6 @@ export const ComposerAttachment = forwardRef<HTMLButtonElement, ComposerAttachme
         }}>
           <PlusIcon size="100%" strokeWidth={2} />
         </span>
-        {state === 'uploading' && <span className={base.spinnerRing} aria-hidden="true" />}
         <input
           ref={inputRef}
           type="file"

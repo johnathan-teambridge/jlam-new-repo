@@ -31,7 +31,12 @@ import ValueChangeLabelPreview    from './ValueChangeLabelPreview.jsx'
 import DividerPreview             from './DividerPreview.jsx'
 import AILoaderPreview         from './AILoaderPreview.jsx'
 import AICoreButtonPreview     from './AICoreButtonPreview.jsx'
+import AIAvatarPreview         from './AIAvatarPreview.jsx'
+import AIComposerPreview       from './AIComposerPreview.jsx'
+import AIThreadPreview         from './AIThreadPreview.jsx'
+import AIActivityPreview       from './AIActivityPreview.jsx'
 import ComposerActionsPreview  from './ComposerActionsPreview.jsx'
+import AccordionPreview        from './AccordionPreview.jsx'
 import DialogPreview           from './DialogPreview.jsx'
 import AreaButtonPreview       from './AreaButtonPreview.jsx'
 import EyebrowPreview          from './EyebrowPreview.jsx'
@@ -87,6 +92,7 @@ const GROUPS = [
       { id: 'charts',    label: 'Charts',       component: ChartsPreview },
       { id: 'table',     label: 'Table',        component: TablePreview },
       { id: 'list-item', label: 'List Item',    component: ListItemPreview },
+      { id: 'accordion', label: 'Accordion',    component: AccordionPreview },
       { id: 'badge',     label: 'Badge',        component: BadgePreview },
       { id: 'tag',       label: 'Tag & Status', component: TagPreview },
     ],
@@ -111,7 +117,11 @@ const GROUPS = [
     label: 'Teambridge AI',
     items: [
         { id: 'ai-loader',      label: 'AI Loader',       component: AILoaderPreview },
+      { id: 'ai-avatar',      label: 'AI Avatar',       component: AIAvatarPreview },
       { id: 'ai-core-button', label: 'AI Core Button',  component: AICoreButtonPreview },
+      { id: 'ai-thread',      label: 'AI Thread',       component: AIThreadPreview },
+      { id: 'ai-activity',    label: 'AI Activity',     component: AIActivityPreview },
+      { id: 'ai-composer',    label: 'AI Composer',     component: AIComposerPreview },
       { id: 'composer-actions', label: 'Composer Actions', component: ComposerActionsPreview },
     ],
   },

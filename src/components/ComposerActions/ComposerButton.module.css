@@ -60,16 +60,30 @@
    Send button
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Enabled — dark inverse fill */
-.sendReady,
-.sendStreaming {
+/* Ready — dark inverse fill, the high-emphasis "send" affordance */
+.sendReady {
   background: var(--color-bg-inverse-primary);
   border-color: var(--color-bg-inverse-primary);
   color: var(--color-content-inverse-primary);
 }
-.sendReady:hover,
-.sendStreaming:hover {
+.sendReady:hover {
   opacity: 0.82;
+}
+
+/* Streaming — ghost style: transparent fill, low-emphasis stop affordance.
+   Mirrors Alloy Button's `ghost` variant so cancelling reads as quieter
+   than committing.                                                          */
+.sendStreaming {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-content-primary);
+}
+.sendStreaming:hover {
+  background: var(--color-bg-transparent);
+  border-color: var(--color-border-hover);
+}
+.sendStreaming:active {
+  background: var(--color-bg-secondary);
 }
 
 /* Disabled / invalid — muted fill + muted foreground (A2.0 disabled baseline) */
@@ -108,12 +122,6 @@
 }
 .attachIdle:hover {
   background: var(--color-bg-secondary);
-  color: var(--color-content-primary);
-}
-
-.attachUploading {
-  background: var(--color-bg-secondary);
-  border-color: var(--color-border-opaque);
   color: var(--color-content-primary);
 }
 
@@ -199,22 +207,6 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Upload spinner overlay (attachment uploading state)
-   ────────────────────────────────────────────────────────────────────────── */
-.spinnerRing {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  /* Conic gradient stroke simulated via two radial gradients masked to a ring */
-  background:
-    conic-gradient(from 0deg, var(--color-content-link) 0%, transparent 70%);
-  mask: radial-gradient(circle at center, transparent 8px, black 9px);
-  -webkit-mask: radial-gradient(circle at center, transparent 8px, black 9px);
-  animation: composer-spin 900ms linear infinite;
-}
-
-/* ──────────────────────────────────────────────────────────────────────────
    Keyframes
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -223,17 +215,11 @@
   50%      { opacity: 0.65; transform: scale(0.92); }
 }
 
-@keyframes composer-spin {
-  from { transform: rotate(0deg);   }
-  to   { transform: rotate(360deg); }
-}
-
 /* ── Reduced motion fallback ─────────────────────────────────────────────
    Collapse every animated effect to a static visual. Icon crossfade remains
    but duration is zeroed so the swap is instant. */
 @media (prefers-reduced-motion: reduce) {
-  .voiceRecording .icon,
-  .spinnerRing {
+  .voiceRecording .icon {
     animation: none !important;
   }
   .iconStack > .iconLayer {

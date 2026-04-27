@@ -9,7 +9,6 @@ export type ComposerSendState =
 
 export type ComposerAttachmentState =
   | 'idle'
-  | 'uploading'
   | 'disabled'
   | 'error';
 

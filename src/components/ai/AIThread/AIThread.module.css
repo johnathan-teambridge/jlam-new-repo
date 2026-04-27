@@ -1,0 +1,227 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AIThread · Teambridge AI
+   Scrollable conversation surface + the message primitives (assistant +
+   user) and helper bits (label, timestamp). All token-driven; works in
+   light and dark via Alloy's semantic tokens with no branching.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Fade frame ───────────────────────────────────────────────────────────
+   Non-scrolling wrapper that hosts the top/bottom edge-fade pseudo-elements.
+   The fades MUST live here (not on the scroller) — `position: absolute`
+   inside a scroll container computes against the top of the SCROLLABLE area,
+   so a `top: 0` pseudo on the scroller scrolls out of view with the content.
+   The frame grows inside any flex column; the scroller fills it.            */
+.fadeFrame {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* ── Scroller ─────────────────────────────────────────────────────────────
+   Fills the frame. Owns scrolling and the thin scrollbar styling.           */
+.scroller {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  scrollbar-width: thin;
+}
+
+.scroller::-webkit-scrollbar { width: 4px; }
+.scroller::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+/* ── Edge fades ───────────────────────────────────────────────────────────
+   Two pseudo-elements that hint there's more content beyond the visible
+   viewport. The component sets data-fade-top / data-fade-bottom on the
+   frame as the user scrolls; the fades cross-fade in/out smoothly. The
+   gradient dissolves to whatever sits behind the thread, which is the
+   AIComposer shell's --color-bg-primary. */
+.fadeFrame::before,
+.fadeFrame::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--space-12);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-default);
+}
+
+.fadeFrame::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-bg-primary) 0%,
+    color-mix(in srgb, var(--color-bg-primary) 0%, transparent) 100%
+  );
+}
+
+.fadeFrame::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--color-bg-primary) 0%,
+    color-mix(in srgb, var(--color-bg-primary) 0%, transparent) 100%
+  );
+}
+
+.fadeFrame[data-fade-top="true"]::before  { opacity: 1; }
+.fadeFrame[data-fade-bottom="true"]::after { opacity: 1; }
+
+.padding-none { padding: 0; }
+.padding-sm   { padding: var(--space-2); }
+.padding-md   { padding: var(--space-3); }
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+/* `comfortable` (32px) leaves room for hover-reveal timestamps that hang
+   absolutely below each message. `compact` (16px) is for popovers / dense
+   surfaces where timestamps are turned off.                                 */
+.density-comfortable { gap: var(--space-8); }
+.density-compact     { gap: var(--space-4); }
+
+/* ── Message block — common shell for both authors ──────────────────────
+   position: relative is what anchors the absolutely-positioned timestamp.
+   gap: --space-1 separates the label header from the body.                  */
+.messageBlock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* AI messages take full width and align flush left, like long-form text. */
+.messageBlockAi {
+  width: 100%;
+  align-self: stretch;
+}
+
+/* User messages are constrained pills that sit on the right edge. */
+.messageBlockUser {
+  max-width: 88%;
+  align-self: flex-end;
+  /* Slide-in: outbound bubbles fade in and rise 16px. `both` keeps the
+     final state after the animation completes. */
+  animation: aiThreadOutboundIn 220ms var(--ease-out) both;
+}
+
+@keyframes aiThreadOutboundIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Body ─────────────────────────────────────────────────────────────── */
+.messageBody {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-loose);
+  letter-spacing: var(--tracking-normal);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* AI: plain text, full width, no bubble. Reads as long-form prose. */
+.messageBodyAi {
+  padding: 0;
+  width: 100%;
+  color: var(--color-content-primary);
+}
+
+/* User: pill bubble on the secondary surface with a 1px opaque border. */
+.messageBodyUser {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  color: var(--color-content-primary);
+  border: 1px solid var(--color-border-opaque);
+}
+
+/* ── AILabel ─────────────────────────────────────────────────────────────
+   Small label above a message, e.g. "You" / "Teambridge AI".               */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  color: var(--color-content-secondary);
+}
+
+.labelAi   { align-self: flex-start; }
+.labelUser { align-self: flex-end; }
+
+.labelAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  /* Background is caller-supplied — common AI usage applies
+     background: var(--gradient-ai) and color: var(--color-content-inverse-primary)
+     with an icon child. */
+}
+
+.labelText {
+  /* Inherits typography from .label; declared for clarity. */
+}
+
+/* ── AITimestamp ──────────────────────────────────────────────────────────
+   Sits absolutely below a message; only visible on hover/focus of the
+   parent message block. Flush-aligned with the message's outer edge.       */
+.timestamp {
+  position: absolute;
+  bottom: calc(var(--space-1) * -1);
+  transform: translateY(100%);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-snug);
+  color: var(--color-content-tertiary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-default);
+  white-space: nowrap;
+}
+
+.timestampAi   { left:  0; }
+.timestampUser {
+  right: 0;
+  /* User-side bubble has padding the AI side doesn't — push the stamp a
+     touch further so the gap reads clearly. */
+  bottom: calc(var(--space-2) * -1);
+}
+
+.messageBlock:hover > .timestamp,
+.messageBlock:focus-within > .timestamp {
+  opacity: 1;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .messageBlockUser {
+    animation: aiThreadOutboundFadeIn 120ms var(--ease-out) both;
+  }
+  @keyframes aiThreadOutboundFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .timestamp { transition: none; }
+  .fadeFrame::before,
+  .fadeFrame::after { transition: none; }
+}

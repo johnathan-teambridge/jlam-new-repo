@@ -1,0 +1,38 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AIAvatar · Teambridge AI
+   Small gradient-filled disc with the AI star on top. All visual values
+   come from existing tokens — --gradient-ai for the disc, the inverse
+   primary content color for the star — so the component flips correctly
+   in dark mode without any branching.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--gradient-ai);
+  /* The AI gradient is brand-fixed (purple → blue, dark in both themes),
+     so the star needs to be white in both light and dark mode. We use
+     --color-bg-always-light (always white) instead of inverse-primary,
+     which would flip to near-black under dark mode and become unreadable
+     against the dark gradient. `currentColor` carries through to the
+     star's fill, so consumers can re-tint via `color` if needed. */
+  color: var(--color-bg-always-light);
+  /* Avoid blurry sub-pixel rendering on the disc edge in some browsers. */
+  isolation: isolate;
+}
+
+.size-xs { width: 14px; height: 14px; }
+.size-sm { width: 18px; height: 18px; }
+.size-md { width: 24px; height: 24px; }
+.size-lg { width: 32px; height: 32px; }
+
+/* Star sized to ~58 % of the disc — leaves a comfortable inset of
+   gradient around the mark at every size. */
+.star {
+  display: block;
+  width: 58%;
+  height: 58%;
+}

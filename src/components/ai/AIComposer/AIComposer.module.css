@@ -1,0 +1,216 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   AIComposer · Teambridge AI
+   Outer shell + inner input card for the AI composer experience.
+   Used in:   automation builder left panel  (full shell with thread above)
+              canvas node popover            (input-only, thread omitted)
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* CSS Houdini — declare `--ai-grad-angle` as an animatable <angle> so the
+   gradient direction can transition / animate. Without @property a custom
+   property's animation jumps between values rather than interpolating. */
+@property --ai-grad-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 90deg;
+}
+
+/* ── Shell — the outer card ─────────────────────────────────────────────────
+   Flex column so callers can drop a thread/message list above and an
+   <AIComposerInput> at the bottom; min-height:0 keeps the thread scrollable
+   while the input stays pinned.                                              */
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  border: 1px solid var(--color-border-opaque);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-below-md);
+  transition:
+    border-color var(--duration-fast),
+    background   var(--duration-fast),
+    box-shadow   var(--duration-fast);
+}
+
+/* The top fade now lives on AIThread's scroller (it shows/hides based on
+   actual scroll position rather than always painting). Removing the
+   .shell::before that previously rendered a 48px fade unconditionally. */
+
+/* ── Input card — recessed panel holding textarea + actions ────────────── */
+
+/* 8px inset around the card. flex-shrink:0 keeps it at its natural height
+   regardless of thread content above. */
+.wrapper {
+  padding: var(--space-2);
+  flex-shrink: 0;
+}
+
+.card {
+  position: relative;
+  /* No overflow: hidden here — the ::before gradient ring lives at
+     inset:-1px (i.e. straddling the card's border-box) and would be
+     clipped if this element clipped at its padding-box. Content is
+     rounded-clipped by .cardClip below instead. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--color-bg-secondary);
+  /* Box-shadow ring fades smoothly via standard transition; the gradient
+     border itself can't be transitioned directly (CSS doesn't interpolate
+     between a solid color and a gradient), so it's painted on a pseudo
+     element below and faded via opacity. */
+  transition: box-shadow var(--duration-slow) var(--ease-default);
+}
+
+/* Inner clipper — owns the rounded-corner overflow clipping for the card
+   content. Sits inside .card so content (textarea, scrollbars, action row)
+   stays inside the rounded shape, while .card's ::before gradient ring
+   remains visible at the border edge. */
+.cardClip {
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+  /* Stack above the gradient overlay so any focus/hover decoration on
+     children (button rings, tooltips) reads cleanly. */
+  z-index: 1;
+}
+
+/* Gradient-border overlay — always present in the DOM, fades in on
+   focus-within. Sits one CSS layer above .card's own (transparent) border
+   via inset:-1px so its outer edge aligns exactly with the card's
+   border-box. The padding-box / border-box layered backgrounds paint a
+   1px gradient ring with a secondary-color fill inside (the fill matches
+   the parent's background, so the inner area stays visually transparent).
+
+   Border gradient is purple → blue → teal — same color stops as
+   --gradient-ponder, redefined inline so the direction can be driven by
+   the animatable `--ai-grad-angle` custom property below.
+   When the source token --gradient-ponder changes, update these stops to
+   stay in sync. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)) padding-box,
+    linear-gradient(
+      var(--ai-grad-angle, 90deg),
+      #8C4FE280   0%,
+      #446CFF80  50%,
+      #1EDFDE80 100%
+      /* All three stops at 50% opacity (8-digit hex: RR GG BB AA, where
+         80 hex = 128 / 255 ≈ 0.5). Half-strength gradient ring — present
+         enough to read as a colored halo, not so vivid it competes with
+         content inside the card. */
+    ) border-box;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-default);
+}
+
+/* Active state — gradient ring fades in (opacity transition), then the
+   gradient's direction rotates a full 360° around the card while focus
+   is held. Colors stay fixed (purple → blue → teal); only the angle of
+   the linear sweep changes, so the same gradient cycles through:
+     90deg  → flows L→R     (top edge starts purple, right edge teal)
+     180deg → flows T→B
+     270deg → flows R→L
+     360deg → flows B→T
+     450deg → back to L→R   (= 90° + full turn)
+
+   Smoothness notes:
+   - 14 s cycle — slow enough that per-frame gradient repaint
+     quantization on the narrow border ring isn't perceptible.
+   - `will-change: background` flags the gradient's repaint surface so
+     the browser can composite-cache the pseudo. */
+.card:focus-within::before {
+  opacity: 1;
+  /* `will-change: background` hints the browser that the background
+     paint changes every frame, encouraging it to put the pseudo on its
+     own composited layer instead of repainting in place. */
+  will-change: background;
+  animation: aiComposerBorderRotate 14000ms linear infinite;
+}
+
+.card:focus-within {
+  /* Two-layer focus halo:
+       1. A 1px crisp ring that defines the card's outer edge — gives the
+          eye something to lock onto.
+       2. A wider blurred glow (20px blur + 4px spread) that fades to
+          transparent as it radiates out. The blur softens the outer edge
+          so the ring doesn't terminate at a hard line.
+     Color is shared with the existing --shadow-ring-ai token so dark mode
+     and theme overrides flow through unchanged. */
+  box-shadow:
+    0 0 0  1px var(--color-bg-ai-ring),
+    0 0 20px 4px var(--color-bg-ai-ring);
+}
+
+@keyframes aiComposerBorderRotate {
+  from { --ai-grad-angle:  90deg; }
+  to   { --ai-grad-angle: 450deg; }
+}
+
+/* ── Textarea ──────────────────────────────────────────────────────────── */
+.textarea {
+  width: 100%;
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-loose);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-content-primary);
+
+  /* Clamp growth to `--ai-composer-max-rows` (set inline by the component;
+     defaults to 5 if unset). Formula: line-height × text-size × rows +
+     vertical padding. */
+  max-height: calc(
+    (var(--text-sm) * var(--line-height-loose)) *
+      var(--ai-composer-max-rows, 5)
+    + var(--space-4)
+  );
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.textarea::-webkit-scrollbar { width: 4px; }
+.textarea::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+.textarea::placeholder { color: var(--color-content-tertiary); }
+
+.textarea:disabled {
+  cursor: not-allowed;
+  color: var(--color-content-tertiary);
+}
+
+/* ── Actions slot ─────────────────────────────────────────────────────────
+   The row below the textarea. ComposerActions brings its own flex layout,
+   gap, and "send pins right" behavior — this wrapper only adds the bottom
+   padding that separates it from the card's bottom edge.                    */
+.actions {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .card,
+  .card::before {
+    transition: none;
+  }
+  .card:focus-within::before {
+    animation: none;
+  }
+}

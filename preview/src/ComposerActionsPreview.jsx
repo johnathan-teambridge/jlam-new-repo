@@ -9,6 +9,7 @@ import {
   ComposerAttachment,
   ComposerVoiceButton,
 } from '../../src/components/ComposerActions'
+import { AIComposer, AIComposerInput } from '../../src/components/ai/AIComposer'
 import { useIsMobile } from './useIsMobile.js'
 
 /* ── Shared layout primitives ────────────────────────────────────────────── */
@@ -118,7 +119,6 @@ const SEND_STATES = [
 
 const ATTACH_STATES = [
   { state: 'idle',      label: 'idle',      note: 'Paperclip-style plus; opens picker.' },
-  { state: 'uploading', label: 'uploading', note: 'Spinner overlay; click cancels.' },
   { state: 'disabled',  label: 'disabled',  note: 'Muted; tooltip explains why.', props: { disabledReason: 'Maximum 5 attachments' } },
   { state: 'error',     label: 'error',     note: 'Red accent border.', props: { errorMessage: 'File too large' } },
 ]
@@ -129,51 +129,10 @@ const VOICE_STATES = [
   { state: 'disabled',  label: 'disabled',  note: 'Permission denied or unavailable.', props: { disabledReason: 'Microphone access required' } },
 ]
 
-/* ── Composer-in-context mock ─────────────────────────────────────────────
-   Replicates just enough of the Automation_2.0 composer card to judge
-   placement and alignment of the action row. NOT a shipped primitive. */
-function ComposerFrame({ children, value, onChange, inputRef }) {
-  return (
-    <div style={{
-      backgroundColor: 'var(--color-bg-primary)',
-      border: '1px solid var(--color-border-opaque)',
-      borderRadius: 'var(--radius-lg)',
-      padding: 'var(--space-2)',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 'var(--space-2)',
-    }}>
-      <textarea
-        ref={inputRef}
-        rows={2}
-        value={value ?? ''}
-        onChange={onChange}
-        placeholder="Ask Teambridge AI…"
-        style={{
-          width: '100%',
-          border: 'none',
-          outline: 'none',
-          resize: 'none',
-          padding: '8px 12px',
-          fontFamily: 'var(--font-sans)',
-          fontSize: 'var(--text-sm)',
-          color: 'var(--color-content-primary)',
-          background: 'transparent',
-          lineHeight: 'var(--line-height-loose)',
-        }}
-      />
-      <div style={{ padding: '0 var(--space-2) 0' }}>
-        {children}
-      </div>
-    </div>
-  )
-}
-
 /* ── Choreography matrix — one row per scenario ───────────────────────── */
 const CHOREOGRAPHY = [
   { id: 'empty',       desc: 'Composer is empty',                      text: '',             send: 'hidden',           attach: 'idle',      voice: 'idle',      groupDisabled: false },
   { id: 'typing',      desc: 'Composer has valid text',                text: 'Summarize this thread',   send: 'ready', attach: 'idle',      voice: 'idle',      groupDisabled: false },
-  { id: 'uploading',   desc: 'Attachment is uploading',                text: '',             send: 'disabled-invalid', attach: 'uploading', voice: 'idle',      groupDisabled: false, invalidReason: 'Waiting for upload' },
   { id: 'streaming',   desc: 'Send is streaming',                      text: 'Generate a Q3 plan',      send: 'streaming', attach: 'disabled', voice: 'disabled',  groupDisabled: false, disabledReason: 'Generating response' },
   { id: 'recording',   desc: 'Voice is recording',                     text: '',             send: 'hidden',           attach: 'disabled',  voice: 'recording', groupDisabled: false, disabledReason: 'Recording voice' },
   { id: 'composer-off',desc: 'Composer disabled (rate-limit, offline)', text: 'Rate limited', send: 'disabled-invalid', attach: 'disabled',  voice: 'disabled',  groupDisabled: true, invalidReason: 'Rate limit reached', disabledReason: 'Rate limit reached' },
@@ -192,10 +151,9 @@ function InteractiveComposer() {
   useEffect(() => {
     if (voice === 'recording')      setSendState('hidden')
     else if (sendState === 'streaming') { /* hold */ }
-    else if (attach === 'uploading') setSendState('disabled-invalid')
     else if (text.trim().length)     setSendState('ready')
     else                             setSendState('hidden')
-  }, [text, attach, voice]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [text, voice]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSend = () => {
     setSendState('streaming')
@@ -208,42 +166,43 @@ function InteractiveComposer() {
   const onSelectFiles = (fl) => {
     const list = Array.from(fl).map(f => f.name)
     setFiles(f => [...f, ...list])
-    setAttach('uploading')
-    setTimeout(() => setAttach('idle'), 1400)
   }
   const onStartRecording = () => setVoice('recording')
   const onStopRecording  = () => setVoice('idle')
 
   return (
     <div style={{ maxWidth: 560 }}>
-      <ComposerFrame
-        inputRef={inputRef}
-        value={text}
-        onChange={e => setText(e.target.value)}
-      >
-        <ComposerActions
-          size="md"
-          escapeTarget={inputRef.current}
-          onEscape={() => { if (sendState === 'streaming') onStop() }}
+      <AIComposer>
+        <AIComposerInput
+          ref={inputRef}
+          value={text}
+          onChange={setText}
+          onSubmit={onSend}
+          placeholder="Ask Teambridge AI…"
         >
-          <ComposerAttachment
-            state={attach}
-            onSelect={onSelectFiles}
-            onCancelUpload={() => setAttach('idle')}
-          />
-          <ComposerVoiceButton
-            state={voice}
-            onStartRecording={onStartRecording}
-            onStopRecording={onStopRecording}
-          />
-          <ComposerSendButton
-            state={sendState}
-            onSend={onSend}
-            onStop={onStop}
-            onRetry={onRetry}
-          />
-        </ComposerActions>
-      </ComposerFrame>
+          <ComposerActions
+            size="md"
+            escapeTarget={inputRef.current}
+            onEscape={() => { if (sendState === 'streaming') onStop() }}
+          >
+            <ComposerAttachment
+              state={attach}
+              onSelect={onSelectFiles}
+            />
+            <ComposerVoiceButton
+              state={voice}
+              onStartRecording={onStartRecording}
+              onStopRecording={onStopRecording}
+            />
+            <ComposerSendButton
+              state={sendState}
+              onSend={onSend}
+              onStop={onStop}
+              onRetry={onRetry}
+            />
+          </ComposerActions>
+        </AIComposerInput>
+      </AIComposer>
 
       {files.length > 0 && (
         <p style={{
@@ -414,13 +373,19 @@ export default function ComposerActionsPreview() {
                   send <code>{c.send}</code> · attach <code>{c.attach}</code> · voice <code>{c.voice}</code>
                 </div>
               </div>
-              <ComposerFrame value={c.text} onChange={() => {}}>
-                <ComposerActions size="md" disabled={c.groupDisabled}>
-                  <ComposerAttachment state={c.attach} disabledReason={c.disabledReason} />
-                  <ComposerVoiceButton state={c.voice}  disabledReason={c.disabledReason} />
-                  <ComposerSendButton  state={c.send}   invalidReason={c.invalidReason} />
-                </ComposerActions>
-              </ComposerFrame>
+              <AIComposer>
+                <AIComposerInput
+                  value={c.text}
+                  onChange={() => {}}
+                  placeholder="Ask Teambridge AI…"
+                >
+                  <ComposerActions size="md" disabled={c.groupDisabled}>
+                    <ComposerAttachment state={c.attach} disabledReason={c.disabledReason} />
+                    <ComposerVoiceButton state={c.voice}  disabledReason={c.disabledReason} />
+                    <ComposerSendButton  state={c.send}   invalidReason={c.invalidReason} />
+                  </ComposerActions>
+                </AIComposerInput>
+              </AIComposer>
             </div>
           ))}
         </div>
