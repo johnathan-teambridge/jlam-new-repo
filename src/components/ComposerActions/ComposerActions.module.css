@@ -12,8 +12,13 @@
 }
 
 /* Separate the "send" child so it always pins right, even if other actions
-   are omitted. Uses `:last-child` heuristic + an explicit data attribute. */
-.root > [data-composer-action="send"] {
+   are omitted. Matches both shapes:
+     · the send button sitting as a direct child, and
+     · a wrapper element (e.g. a Tooltip span) whose subtree contains the
+       send button — buttons get wrapped when they have a tooltip, so the
+       direct child of `.root` is the wrapper, not the button itself.        */
+.root > [data-composer-action="send"],
+.root > :has([data-composer-action="send"]) {
   margin-left: auto;
 }
 

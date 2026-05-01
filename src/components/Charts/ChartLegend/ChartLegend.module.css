@@ -1,0 +1,35 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Alloy · ChartLegend
+   Compact legend used inside ChartCard. Swatches are always rounded squares
+   (matches the GitHub-style activity heatmap legend treatment).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--line-height-normal);
+  color: var(--color-content-tertiary);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.label {
+  color: var(--color-content-secondary);
+}
+
+.bookend {
+  color: var(--color-content-tertiary);
+}

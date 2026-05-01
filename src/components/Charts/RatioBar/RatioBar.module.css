@@ -1,0 +1,118 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Alloy · RatioBar
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  /* Fill any vertical space the parent leaves so the bar stretches to match
+     siblings inside an `align-items: stretch` row (e.g. ChartCard body). */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 12px;
+  flex: 1 1 auto;
+  gap: 3px;
+  background: var(--color-bg-tertiary);
+  overflow: hidden;
+}
+
+.segment {
+  display: block;
+  border-radius: 2px;
+  opacity: 0.2;
+  transition:
+    background var(--duration-fast) var(--ease-default),
+    opacity var(--duration-fast) var(--ease-default),
+    width var(--duration-base) var(--ease-default);
+  cursor: default;
+}
+
+.segment[data-emphasized] {
+  opacity: 1;
+}
+
+.segment:hover {
+  background: var(--ratio-hover-bg) !important;
+  opacity: 1;
+}
+
+/* ─ Legend ─ */
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-content-secondary);
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.legendLabel {
+  color: var(--color-content-secondary);
+}
+
+.legendValue {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-content-primary);
+}
+
+/* ─ Tooltip ─ */
+.tooltip {
+  position: fixed;
+  z-index: 999;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: var(--color-bg-always-dark);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  box-shadow: var(--shadow-below-md);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-sans);
+  min-width: 100px;
+}
+
+.tooltipLabel {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.tooltipValueRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-bg-always-light);
+}
+
+.tooltipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}

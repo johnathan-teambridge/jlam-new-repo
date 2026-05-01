@@ -25,17 +25,13 @@ import FilterPillPreview        from './FilterPillPreview.jsx'
 import ControlsPreview         from './ControlsPreview.jsx'
 import TablePreview            from './TablePreview.jsx'
 import ChartsPreview           from './ChartsPreview.jsx'
+import ChartLegendPreview      from './ChartLegendPreview.jsx'
 import TooltipPreview          from './TooltipPreview.jsx'
 import DataCardPreview            from './DataCardPreview.jsx'
 import ValueChangeLabelPreview    from './ValueChangeLabelPreview.jsx'
 import DividerPreview             from './DividerPreview.jsx'
-import AILoaderPreview         from './AILoaderPreview.jsx'
-import AICoreButtonPreview     from './AICoreButtonPreview.jsx'
-import AIAvatarPreview         from './AIAvatarPreview.jsx'
-import AIComposerPreview       from './AIComposerPreview.jsx'
 import AIThreadPreview         from './AIThreadPreview.jsx'
-import AIActivityPreview       from './AIActivityPreview.jsx'
-import ComposerActionsPreview  from './ComposerActionsPreview.jsx'
+import AICoreButtonPreview     from './AICoreButtonPreview.jsx'
 import AccordionPreview        from './AccordionPreview.jsx'
 import DialogPreview           from './DialogPreview.jsx'
 import AreaButtonPreview       from './AreaButtonPreview.jsx'
@@ -90,6 +86,7 @@ const GROUPS = [
       { id: 'data-card',          label: 'Data Card',          component: DataCardPreview },
       { id: 'value-change-label', label: 'Value Change Label', component: ValueChangeLabelPreview },
       { id: 'charts',    label: 'Charts',       component: ChartsPreview },
+      { id: 'chart-legend', label: 'Chart Legend', component: ChartLegendPreview },
       { id: 'table',     label: 'Table',        component: TablePreview },
       { id: 'list-item', label: 'List Item',    component: ListItemPreview },
       { id: 'accordion', label: 'Accordion',    component: AccordionPreview },
@@ -116,13 +113,16 @@ const GROUPS = [
   {
     label: 'Teambridge AI',
     items: [
-        { id: 'ai-loader',      label: 'AI Loader',       component: AILoaderPreview },
-      { id: 'ai-avatar',      label: 'AI Avatar',       component: AIAvatarPreview },
-      { id: 'ai-core-button', label: 'AI Core Button',  component: AICoreButtonPreview },
-      { id: 'ai-thread',      label: 'AI Thread',       component: AIThreadPreview },
-      { id: 'ai-activity',    label: 'AI Activity',     component: AIActivityPreview },
-      { id: 'ai-composer',    label: 'AI Composer',     component: AIComposerPreview },
-      { id: 'composer-actions', label: 'Composer Actions', component: ComposerActionsPreview },
+      /* AI Thread is the parent hub — its own preview includes a sub-nav
+         that surfaces every thread-participating surface (Thread,
+         Activity, Composer, Composer Actions, Avatar, Loader). Modelled
+         after the Charts page. */
+      { id: 'ai-thread',      label: 'AI Thread',      component: AIThreadPreview },
+      /* AI Core Button is a stand-alone trigger surface (used to OPEN
+         the AI thread / composer rather than living inside it) — it
+         deserves its own top-level entry rather than sitting inside the
+         thread hub. */
+      { id: 'ai-core-button', label: 'AI Core Button', component: AICoreButtonPreview },
     ],
   },
 ]

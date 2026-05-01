@@ -1,11 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Alloy · ChartCard
+   IA: outer card → header (title + subtitle, optional action) → hero value
+       (with ValueChangeLabel) → chart body → bottom-right legend.
+   Spec mirrors the Teambridge global AI Usage page chart cards.
    ───────────────────────────────────────────────────────────────────────────── */
 
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   background: var(--color-bg-primary);
   border: 1px solid var(--color-border-opaque);
   border-radius: var(--radius-lg);
@@ -13,6 +16,12 @@
   overflow: hidden;
 }
 
+/* Recessed surface variant — used to break apart adjacent cards in a grid. */
+.secondary {
+  background: var(--color-bg-secondary);
+}
+
+/* ─ Header ─ */
 .header {
   display: flex;
   align-items: flex-start;
@@ -24,32 +33,78 @@
 .headerText {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  min-width: 0;
 }
 
 .title {
-  font-family: var(--font-sans);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.4;
-  color: var(--color-content-primary);
   margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  color: var(--color-content-primary);
 }
 
 .subtitle {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-regular);
-  line-height: 1.4;
-  color: var(--color-content-secondary);
   margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-content-tertiary);
 }
 
 .action {
   flex-shrink: 0;
 }
 
+/* ─ Hero value (large number + ValueChangeLabel) ─ */
+.hero {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.heroValue {
+  font-family: var(--font-sans);
+  font-size: var(--text-4-5xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  letter-spacing: -0.01em;
+  color: var(--color-content-primary);
+}
+
+.heroCaption {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-content-tertiary);
+}
+
+.heroChange {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* ─ Body (chart graph) ─ */
 .body {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─ Legend (bottom-right) ─ */
+.legend {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-content-tertiary);
+  margin-top: var(--space-1);
+  flex-shrink: 0;
 }

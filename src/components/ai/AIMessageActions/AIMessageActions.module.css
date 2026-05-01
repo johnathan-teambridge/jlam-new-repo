@@ -10,15 +10,37 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  /* Slight pull-up so the actions hug the message above without an extra
-     stack gap from the AIThread's flex container. The thread's `gap` still
-     applies at the block level — this only tightens within the message
-     group itself. */
-  margin-top: calc(var(--space-2) * -1);
+  /* Pull the cluster's box flush against the preceding message's bottom
+     edge by negating the parent thread's gap entirely, then recreate the
+     visible 8px offset as `padding-top` INSIDE the cluster.
+
+     Why both: the visible offset has to be part of the cluster's hit area,
+     not an empty void between elements. With the gap living inside the
+     cluster, the user can move the cursor from the message down through
+     the offset and onto a button without ever leaving a hovered surface —
+     `.hover:hover` stays true the whole way and the buttons don't fade
+     out mid-flight. The padding is transparent so the visual layout is
+     unchanged. `--ai-thread-gap` is published by AIThread's density
+     class; the fallback covers actions used outside an AIThread.          */
+  margin-top: calc(var(--ai-thread-gap, var(--space-8)) * -1);
+  padding-top: var(--space-2);
 }
 
 .align-start { align-self: flex-start; justify-content: flex-start; }
 .align-end   { align-self: flex-end;   justify-content: flex-end; }
+
+/* Action buttons read as muted chrome at rest — tertiary content color so
+   they don't compete with the message text above. Hover lifts them back
+   to primary so the affordance is clear when the user reaches for one.
+   Icons inside use `currentColor`, so this cascades to the SVG fill /
+   stroke automatically. Scoped to `.root button` so it doesn't bleed into
+   other ghost buttons elsewhere in the app. */
+.root button {
+  color: var(--color-content-tertiary);
+}
+.root button:hover:not(:disabled) {
+  color: var(--color-content-primary);
+}
 
 /* ── Hover-reveal mode ───────────────────────────────────────────────────
    When inside a <AIAssistantMessage> or <AIUserMessage>, those blocks

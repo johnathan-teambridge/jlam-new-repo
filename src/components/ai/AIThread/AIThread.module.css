@@ -10,23 +10,29 @@
    The fades MUST live here (not on the scroller) — `position: absolute`
    inside a scroll container computes against the top of the SCROLLABLE area,
    so a `top: 0` pseudo on the scroller scrolls out of view with the content.
-   The frame grows inside any flex column; the scroller fills it.            */
+   The frame is the AIThread's root, so it inherits the original scroller's
+   flex-item behaviour: grows in a column flex (with `min-height: 0` so it
+   actually shrinks instead of pushing the parent), passes through to
+   content size in a row flex / block context. NOT a flex container itself —
+   that would force its child scroller into a column-flex layout where
+   `flex: 1 1 0` collapses to 0 in indefinite-height contexts.                */
 .fadeFrame {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   width: 100%;
 }
 
 /* ── Scroller ─────────────────────────────────────────────────────────────
-   Fills the frame. Owns scrolling and the thin scrollbar styling.           */
+   Fills the frame. Owns scrolling and the thin scrollbar styling.
+   `height: 100%` resolves to the frame's used height when constrained
+   (e.g. inside AIComposer's column flex) and falls back to content-sized
+   when the frame is auto-height (e.g. preview row flex). That mirrors the
+   original single-element scroller's behaviour exactly.                     */
 .scroller {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
   width: 100%;
+  height: 100%;
+  overflow-y: auto;
   scrollbar-width: thin;
 }
 
@@ -87,9 +93,14 @@
 
 /* `comfortable` (32px) leaves room for hover-reveal timestamps that hang
    absolutely below each message. `compact` (16px) is for popovers / dense
-   surfaces where timestamps are turned off.                                 */
-.density-comfortable { gap: var(--space-8); }
-.density-compact     { gap: var(--space-4); }
+   surfaces where timestamps are turned off.
+
+   Also exposes the gap as a custom property so children (e.g.
+   AIMessageActions) can negate it to tighten against their preceding
+   message — keeping the action cluster a fixed 8px below regardless of
+   thread density.                                                            */
+.density-comfortable { --ai-thread-gap: var(--space-8); gap: var(--ai-thread-gap); }
+.density-compact     { --ai-thread-gap: var(--space-4); gap: var(--ai-thread-gap); }
 
 /* ── Message block — common shell for both authors ──────────────────────
    position: relative is what anchors the absolutely-positioned timestamp.
@@ -105,6 +116,52 @@
 .messageBlockAi {
   width: 100%;
   align-self: stretch;
+}
+
+/* ── Inbound block (compound message — slot-based) ─────────────────────
+   Used by <AIInboundMessage>. Bumps the block's internal gap to 8px so
+   the avatar header, activity trail, body, optional loader, and action
+   group sit at a readable rhythm. The local `--ai-thread-gap` override
+   matches `gap` so a nested AIMessageActions's negate-then-pad math
+   resolves against the block's own gap (8px) instead of the outer
+   thread's (32px). */
+.inboundBlock {
+  gap: var(--space-2);
+  --ai-thread-gap: var(--space-2);
+}
+
+/* ── Inbound loader row ────────────────────────────────────────────────
+   Inline "thinking" affordance that sits where the body would. Aligned
+   left so it doesn't read as a centered spinner. */
+.inboundLoader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-content-tertiary);
+}
+
+.inboundLoaderLabel {
+  /* Inherits typography from .inboundLoader — declared for clarity. */
+}
+
+/* ── Outbound block (compound message) ─────────────────────────────────
+   Used by <AIOutboundMessage>. Tighter 4px stack between the header row
+   and the bubble. */
+.outboundBlock {
+  gap: var(--space-1);
+}
+
+/* ── Outbound header row ───────────────────────────────────────────────
+   Right-aligned flex row carrying the user label + optional inline
+   timestamp. Inherits `.label` + `.labelUser` for typography and
+   alignment; this class only exists so consumers can target the row. */
+.outboundHeader {
+  /* Spacing between label and timestamp comes from `.label`'s flex `gap`
+     plus the inline timestamp's `margin-left`, which together give a
+     comfortable 8px separation. */
 }
 
 /* User messages are constrained pills that sit on the right edge. */
@@ -205,6 +262,20 @@
   /* User-side bubble has padding the AI side doesn't — push the stamp a
      touch further so the gap reads clearly. */
   bottom: calc(var(--space-2) * -1);
+}
+
+/* Inline variant — overrides everything `.timestamp` set up for the
+   absolute hover-reveal pattern. Used when the stamp lives inside an
+   AIMessageActions cluster, where it flows after the buttons. */
+.timestampInline {
+  position: static;
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+  /* Matches the cluster's inline gap so the stamp reads as the trailing
+     row item rather than a chip glued to the last button. */
+  margin-left: var(--space-1);
 }
 
 .messageBlock:hover > .timestamp,

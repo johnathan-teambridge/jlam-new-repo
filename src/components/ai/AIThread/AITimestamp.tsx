@@ -26,6 +26,14 @@ export interface AITimestampProps
   align?: AITimestampAlign;
   /** Custom formatter for Date / number values. */
   format?: (date: Date) => string;
+  /**
+   * Render as a static inline element instead of the default
+   * absolute-positioned hover-revealed stamp beneath a message. Use this
+   * when placing the timestamp inside an <AIMessageActions> cluster (or
+   * any other inline row) so it flows alongside its siblings rather than
+   * floating below the message block. @default false
+   */
+  inline?: boolean;
 }
 
 const defaultFormat = (d: Date): string =>
@@ -47,7 +55,7 @@ function resolve(
 }
 
 export const AITimestamp = forwardRef<HTMLTimeElement, AITimestampProps>(
-  ({ value, align = 'ai', format = defaultFormat, className, ...rest }, ref) => {
+  ({ value, align = 'ai', format = defaultFormat, inline = false, className, ...rest }, ref) => {
     const stamp = useMemo(() => resolve(value, format), [value, format]);
     if (!stamp) return null;
 
@@ -56,7 +64,13 @@ export const AITimestamp = forwardRef<HTMLTimeElement, AITimestampProps>(
         ref={ref}
         className={clsx(
           styles.timestamp,
-          align === 'user' ? styles.timestampUser : styles.timestampAi,
+          // The inline variant drops the absolute positioning + hover-reveal
+          // and lets the stamp flow beside its siblings (used inside
+          // AIMessageActions). The alignment classes only matter for the
+          // absolute variant — they're skipped when inline.
+          inline
+            ? styles.timestampInline
+            : (align === 'user' ? styles.timestampUser : styles.timestampAi),
           className,
         )}
         dateTime={stamp.iso}

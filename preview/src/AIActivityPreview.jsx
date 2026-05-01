@@ -5,16 +5,17 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   AIThread,
-  AIAssistantMessage,
-  AIUserMessage,
-  AILabel,
+  AIInboundMessage,
+  AIOutboundMessage,
   AIActivityTrail,
   AIActivityStep,
   AIMessageActions,
   Button,
 } from '../../src'
 import { Copy01Icon }       from '../../src/components/icons/Copy01Icon.tsx'
-import { CircularArrowIcon } from '../../src/components/icons/CircularArrowIcon.tsx'
+import { ThumbsUpIcon }     from '../../src/components/icons/ThumbsUpIcon.tsx'
+import { ThumbsDownIcon }   from '../../src/components/icons/ThumbsDownIcon.tsx'
+import { RefreshCw04Icon }  from '../../src/components/icons/RefreshCw04Icon.tsx'
 import { useIsMobile } from './useIsMobile.js'
 
 /* ── Shared layout primitives — match neighbouring previews ──────────────── */
@@ -79,53 +80,54 @@ const footer = {
 /* ── Done trail — collapsed by default ─────────────────────────────── */
 function DoneTrail() {
   return (
-    <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-      {/* `defaultExpanded` so the demo shows the auto-collapsed pills
-          beneath each step without requiring the viewer to click first. */}
-      <AIActivityTrail state="done" duration="4s" defaultExpanded>
-        <AIActivityStep
-          type="thinking"
-          status="done"
-          subActivities={[
-            'Identifying tables to query',
-            'Selecting workflows + audit_log',
-            'Estimating result size: ~12 rows',
-          ]}
-        >
-          Considering whether to query the workflows table or the audit log
-        </AIActivityStep>
-        <AIActivityStep
-          type="search"
-          status="done"
-          detail="12 results"
-          subActivities={[
-            'SELECT id, name, last_run FROM workflows',
-            'WHERE tags @> {billing}',
-            'Returned 12 rows in 84 ms',
-          ]}
-        >
-          Searched workflows
-        </AIActivityStep>
-        <AIActivityStep
-          type="file"
-          status="done"
-          subActivities={[
-            'Opened src/services/billing.ts',
-            'Found 4 exported functions',
-            'Following imports to src/lib/stripe.ts',
-          ]}
-        >
-          Read <code>src/services/billing.ts</code>
-        </AIActivityStep>
-        <AIActivityStep type="content" status="done">
-          Drafted response
-        </AIActivityStep>
-      </AIActivityTrail>
-      <div style={{ marginTop: 'var(--space-2)' }}>
-        I found 4 workflows that touched billing in Q4. Three of them call out
-        to the same upstream service; the fourth is an isolated batch job.
-      </div>
-    </AIAssistantMessage>
+    <AIInboundMessage
+      activity={
+        /* `defaultExpanded` so the demo shows the auto-collapsed pills
+           beneath each step without requiring the viewer to click first. */
+        <AIActivityTrail state="done" duration="4s" defaultExpanded>
+          <AIActivityStep
+            type="thinking"
+            status="done"
+            subActivities={[
+              'Identifying tables to query',
+              'Selecting workflows + audit_log',
+              'Estimating result size: ~12 rows',
+            ]}
+          >
+            Considering whether to query the workflows table or the audit log
+          </AIActivityStep>
+          <AIActivityStep
+            type="search"
+            status="done"
+            detail="12 results"
+            subActivities={[
+              'SELECT id, name, last_run FROM workflows',
+              'WHERE tags @> {billing}',
+              'Returned 12 rows in 84 ms',
+            ]}
+          >
+            Searched workflows
+          </AIActivityStep>
+          <AIActivityStep
+            type="file"
+            status="done"
+            subActivities={[
+              'Opened src/services/billing.ts',
+              'Found 4 exported functions',
+              'Following imports to src/lib/stripe.ts',
+            ]}
+          >
+            Read <code>src/services/billing.ts</code>
+          </AIActivityStep>
+          <AIActivityStep type="content" status="done">
+            Drafted response
+          </AIActivityStep>
+        </AIActivityTrail>
+      }
+    >
+      I found 4 workflows that touched billing in Q4. Three of them call out
+      to the same upstream service; the fourth is an isolated batch job.
+    </AIInboundMessage>
   )
 }
 
@@ -134,64 +136,68 @@ function DoneTrail() {
    reveal is visible end-to-end. */
 function LiveTrail() {
   return (
-    <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-      <AIActivityTrail state="live">
-        <AIActivityStep type="thinking" status="done">
-          Planning the query
-        </AIActivityStep>
-        <AIActivityStep
-          type="search"
-          status="active"
-          subActivities={[
-            'SELECT id, name, last_run FROM workflows',
-            'WHERE tags @> {billing}',
-            'Returned 12 rows in 84 ms',
-          ]}
-        >
-          Searching workflows
-        </AIActivityStep>
-        <AIActivityStep type="file" status="pending">
-          Read source files
-        </AIActivityStep>
-        <AIActivityStep type="content" status="pending">
-          Generate response
-        </AIActivityStep>
-      </AIActivityTrail>
-    </AIAssistantMessage>
+    <AIInboundMessage
+      activity={
+        <AIActivityTrail state="live">
+          <AIActivityStep type="thinking" status="done">
+            Planning the query
+          </AIActivityStep>
+          <AIActivityStep
+            type="search"
+            status="active"
+            subActivities={[
+              'SELECT id, name, last_run FROM workflows',
+              'WHERE tags @> {billing}',
+              'Returned 12 rows in 84 ms',
+            ]}
+          >
+            Searching workflows
+          </AIActivityStep>
+          <AIActivityStep type="file" status="pending">
+            Read source files
+          </AIActivityStep>
+          <AIActivityStep type="content" status="pending">
+            Generate response
+          </AIActivityStep>
+        </AIActivityTrail>
+      }
+    />
   )
 }
 
 /* ── Error trail — auto-expanded so the failure is visible ────────── */
 function ErrorTrail() {
   return (
-    <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-      <AIActivityTrail state="error">
-        <AIActivityStep
-          type="thinking"
-          status="done"
-          subActivities={[
-            'Identifying tables to query',
-            'Selecting workflows + audit_log',
-          ]}
-        >
-          Planning the query
-        </AIActivityStep>
-        <AIActivityStep
-          type="search"
-          status="error"
-          detail="permission denied"
-          subActivities={[
-            'Calling billing-service /search',
-            'HTTP 403 — service account missing role',
-          ]}
-        >
-          Searched billing service
-        </AIActivityStep>
-        <AIActivityStep type="content" status="pending">
-          Generate response
-        </AIActivityStep>
-      </AIActivityTrail>
-    </AIAssistantMessage>
+    <AIInboundMessage
+      activity={
+        <AIActivityTrail state="error">
+          <AIActivityStep
+            type="thinking"
+            status="done"
+            subActivities={[
+              'Identifying tables to query',
+              'Selecting workflows + audit_log',
+            ]}
+          >
+            Planning the query
+          </AIActivityStep>
+          <AIActivityStep
+            type="search"
+            status="error"
+            detail="permission denied"
+            subActivities={[
+              'Calling billing-service /search',
+              'HTTP 403 — service account missing role',
+            ]}
+          >
+            Searched billing service
+          </AIActivityStep>
+          <AIActivityStep type="content" status="pending">
+            Generate response
+          </AIActivityStep>
+        </AIActivityTrail>
+      }
+    />
   )
 }
 
@@ -306,66 +312,83 @@ function InteractiveLoop() {
   }, [])
 
   return (
-    <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-      <AIActivityTrail
-        state={trailState}
-        duration={trailState === 'done' ? '8.4s' : undefined}
-      >
-        {steps.map((s, idx) => (
-          <AIActivityStep
-            key={idx}
-            type={s.type}
-            status={s.status}
-            detail={s.detail}
-            subActivities={s.subActivities}
-          >
-            {s.label}
-          </AIActivityStep>
-        ))}
-      </AIActivityTrail>
-      {trailState === 'done' && (
-        <div style={{ marginTop: 'var(--space-2)' }}>
-          Found 4 billing-touching workflows. Want me to summarize each?
-        </div>
-      )}
-    </AIAssistantMessage>
+    <AIInboundMessage
+      activity={
+        <AIActivityTrail
+          state={trailState}
+          duration={trailState === 'done' ? '8.4s' : undefined}
+        >
+          {steps.map((s, idx) => (
+            <AIActivityStep
+              key={idx}
+              type={s.type}
+              status={s.status}
+              detail={s.detail}
+              subActivities={s.subActivities}
+            >
+              {s.label}
+            </AIActivityStep>
+          ))}
+        </AIActivityTrail>
+      }
+    >
+      {trailState === 'done'
+        ? 'Found 4 billing-touching workflows. Want me to summarize each?'
+        : null}
+    </AIInboundMessage>
+  )
+}
+
+/* ── Action group buttons — shared 24px (xs) cluster ──────────────────────
+   Canonical action set beneath an AI response: copy, thumbs up, thumbs
+   down, rerun. Buttons render at xs (24px square) so the row stays light
+   beneath the message. The trailing <AITimestamp inline /> sits after the
+   buttons in flow, separated by the cluster's natural inline gap.          */
+function ActionButtons() {
+  return (
+    <>
+      <Button variant="ghost" size="xs" iconOnly aria-label="Copy">
+        <Copy01Icon size={12} />
+      </Button>
+      <Button variant="ghost" size="xs" iconOnly aria-label="Thumbs up">
+        <ThumbsUpIcon size={12} />
+      </Button>
+      <Button variant="ghost" size="xs" iconOnly aria-label="Thumbs down">
+        <ThumbsDownIcon size={12} />
+      </Button>
+      <Button variant="ghost" size="xs" iconOnly aria-label="Rerun">
+        <RefreshCw04Icon size={12} />
+      </Button>
+    </>
   )
 }
 
 /* ── Action groups — visibility variants ──────────────────────────── */
 function ActionsAlways() {
   return (
-    <>
-      <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-        Sure — I can help draft that. Here's a starting point.
-      </AIAssistantMessage>
-      <AIMessageActions visibility="always">
-        <Button variant="ghost" size="sm" iconOnly aria-label="Copy">
-          <Copy01Icon size={14} />
-        </Button>
-        <Button variant="ghost" size="sm" iconOnly aria-label="Regenerate">
-          <CircularArrowIcon size={14} />
-        </Button>
-      </AIMessageActions>
-    </>
+    <AIInboundMessage
+      actions={
+        <AIMessageActions visibility="always" time="9:41 AM">
+          <ActionButtons />
+        </AIMessageActions>
+      }
+    >
+      Sure — I can help draft that. Here's a starting point.
+    </AIInboundMessage>
   )
 }
 
 function ActionsHover() {
   return (
-    <>
-      <AIAssistantMessage label={<AILabel align="ai">Teambridge AI</AILabel>}>
-        Hover me — actions appear below.
-      </AIAssistantMessage>
-      <AIMessageActions visibility="hover">
-        <Button variant="ghost" size="sm" iconOnly aria-label="Copy">
-          <Copy01Icon size={14} />
-        </Button>
-        <Button variant="ghost" size="sm" iconOnly aria-label="Regenerate">
-          <CircularArrowIcon size={14} />
-        </Button>
-      </AIMessageActions>
-    </>
+    <AIInboundMessage
+      actions={
+        <AIMessageActions visibility="hover" time="9:42 AM">
+          <ActionButtons />
+        </AIMessageActions>
+      }
+    >
+      Hover me — actions appear below.
+    </AIInboundMessage>
   )
 }
 
@@ -391,11 +414,11 @@ export default function AIActivityPreview() {
         <p style={label}>Teambridge AI</p>
         <h1 style={title}>AI Activity & Actions</h1>
         <p style={subtitle}>
-          <code>&lt;AIActivityTrail&gt;</code> renders the agent's
-          step-by-step trace inline within an assistant response — collapsed
-          to a single summary line once done, expanded while live.{' '}
-          <code>&lt;AIMessageActions&gt;</code> is a tiny layout primitive
-          for action buttons (copy, regenerate, thumbs) below a message.
+          The thread is a parent <code>&lt;AIThread&gt;</code> with
+          <code>&lt;AIInboundMessage&gt;</code> (avatar header, activity
+          trail, body, baked-in loader, action group) and
+          <code>&lt;AIOutboundMessage&gt;</code> (right-aligned label +
+          inline timestamp + bubble) as direct children.
         </p>
       </div>
 
@@ -410,9 +433,9 @@ export default function AIActivityPreview() {
         </p>
         <div style={{ display: 'flex' }}>
           <AIThread density="comfortable">
-            <AIUserMessage label="You">
+            <AIOutboundMessage label="You" time="9:40 AM">
               Find all workflows that touched billing in Q4.
-            </AIUserMessage>
+            </AIOutboundMessage>
             <InteractiveLoop />
           </AIThread>
         </div>
@@ -443,31 +466,54 @@ export default function AIActivityPreview() {
         </p>
         <div style={{ display: 'flex' }}>
           <AIThread density="compact" padding="sm">
-            <AIAssistantMessage>
-              <AIActivityTrail state="done" duration="2s" defaultExpanded>
-                <AIActivityStep type="thinking" status="done">
-                  Reasoning step (uses MessageDotsSquare)
-                </AIActivityStep>
-                <AIActivityStep type="search" status="done" detail="142 hits">
-                  Search step (SearchMd)
-                </AIActivityStep>
-                <AIActivityStep type="file" status="done">
-                  File read step (File04)
-                </AIActivityStep>
-                <AIActivityStep type="web" status="done" detail="200 OK">
-                  Web fetch step (Globe01)
-                </AIActivityStep>
-                <AIActivityStep type="code" status="done">
-                  Code execution step (Code02)
-                </AIActivityStep>
-                <AIActivityStep type="tool" status="done">
-                  Generic tool step (Tool01)
-                </AIActivityStep>
-                <AIActivityStep type="content" status="done">
-                  Content step (Check)
-                </AIActivityStep>
-              </AIActivityTrail>
-            </AIAssistantMessage>
+            <AIInboundMessage
+              avatar={false}
+              label={null}
+              activity={
+                <AIActivityTrail state="done" duration="2s" defaultExpanded>
+                  <AIActivityStep type="thinking" status="done">
+                    Reasoning step (uses MessageDotsSquare)
+                  </AIActivityStep>
+                  <AIActivityStep type="search" status="done" detail="142 hits">
+                    Search step (SearchMd)
+                  </AIActivityStep>
+                  <AIActivityStep type="file" status="done">
+                    File read step (File04)
+                  </AIActivityStep>
+                  <AIActivityStep type="web" status="done" detail="200 OK">
+                    Web fetch step (Globe01)
+                  </AIActivityStep>
+                  <AIActivityStep type="code" status="done">
+                    Code execution step (Code02)
+                  </AIActivityStep>
+                  <AIActivityStep type="tool" status="done">
+                    Generic tool step (Tool01)
+                  </AIActivityStep>
+                  <AIActivityStep type="content" status="done">
+                    Content step (Check)
+                  </AIActivityStep>
+                </AIActivityTrail>
+              }
+            />
+          </AIThread>
+        </div>
+      </div>
+
+      <div style={dynSection()}>
+        <p style={sectionTitle}>Inbound message — baked-in "thinking" loader</p>
+        <p style={noteText}>
+          Pass <code>loading</code> on <code>&lt;AIInboundMessage&gt;</code>
+          to render an inline <code>&lt;AILoader&gt;</code> in place of the
+          body — the canonical "we're working on it" state before streaming
+          starts. <code>loaderLabel</code> overrides the default "Thinking…"
+          text.
+        </p>
+        <div style={{ display: 'flex' }}>
+          <AIThread density="comfortable">
+            <AIOutboundMessage label="You" time="9:43 AM">
+              Summarize last quarter's release notes.
+            </AIOutboundMessage>
+            <AIInboundMessage loading />
           </AIThread>
         </div>
       </div>

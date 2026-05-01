@@ -14,6 +14,8 @@ export {
   AIThread,
   AIAssistantMessage,
   AIUserMessage,
+  AIInboundMessage,
+  AIOutboundMessage,
   AILabel,
   AITimestamp,
 } from './AIThread';
@@ -23,6 +25,8 @@ export type {
   AIThreadPadding,
   AIAssistantMessageProps,
   AIUserMessageProps,
+  AIInboundMessageProps,
+  AIOutboundMessageProps,
   AILabelProps,
   AILabelAlign,
   AITimestampProps,

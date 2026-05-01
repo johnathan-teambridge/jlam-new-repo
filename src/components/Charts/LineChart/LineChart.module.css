@@ -27,14 +27,31 @@
 
 .axisLabel {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
   fill: var(--color-content-tertiary);
+}
+
+.axisLabelY {
+  composes: axisLabel;
+}
+
+.axisLabelX {
+  composes: axisLabel;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
+}
+
+/* Legend wrapper — pinned to the bottom-right of the chart so it sits at
+   the same edge as the ChartCard's `legend` slot. */
+.legendWrap {
+  align-self: flex-end;
+  display: flex;
+  margin-top: var(--space-1);
 }
 
 .legendItem {
@@ -68,6 +85,11 @@
   flex-direction: column;
   gap: 4px;
   min-width: 120px;
+  /* Slide smoothly between data points to match the on-chart pin marker. */
+  transition:
+    left var(--duration-base, 200ms) var(--ease-default, ease-out),
+    top var(--duration-base, 200ms) var(--ease-default, ease-out),
+    opacity var(--duration-fast, 160ms) var(--ease-default, ease-out);
 }
 
 .tooltipLabel {

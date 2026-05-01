@@ -23,6 +23,8 @@ export {
   AIThread,
   AIAssistantMessage,
   AIUserMessage,
+  AIInboundMessage,
+  AIOutboundMessage,
   AILabel,
   AITimestamp,
 } from './components/ai';
@@ -32,6 +34,8 @@ export type {
   AIThreadPadding,
   AIAssistantMessageProps,
   AIUserMessageProps,
+  AIInboundMessageProps,
+  AIOutboundMessageProps,
   AILabelProps,
   AILabelAlign,
   AITimestampProps,
@@ -212,6 +216,8 @@ export type {
 
 export { ChartCard } from './components/Charts';
 export type { ChartCardProps } from './components/Charts';
+export { ChartLegend } from './components/Charts';
+export type { ChartLegendProps, ChartLegendItem, ChartLegendVariant } from './components/Charts';
 export { BarChart } from './components/Charts';
 export type { BarChartProps, BarChartSeries, BarChartVariant } from './components/Charts';
 export { LineChart } from './components/Charts';
@@ -220,6 +226,16 @@ export { DonutChart } from './components/Charts';
 export type { DonutChartProps, DonutChartSegment, DonutLegendVariant } from './components/Charts';
 export { HeatMap } from './components/Charts';
 export type { HeatMapProps, HeatMapCell } from './components/Charts';
+export { ActivityHeatMap } from './components/Charts';
+export type {
+  ActivityHeatMapProps,
+  ActivityHeatMapDay,
+  ActivityHeatMapLevel,
+} from './components/Charts';
+export { RatioBar } from './components/Charts';
+export type { RatioBarProps, RatioBarSegment } from './components/Charts';
+export { StripedBar } from './components/Charts';
+export type { StripedBarProps } from './components/Charts';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 

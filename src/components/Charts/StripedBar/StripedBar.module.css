@@ -1,0 +1,16 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Alloy · StripedBar
+   Horizontal progress bar with a tally-stripe pattern (vertical tick marks).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  transition: width var(--duration-base) var(--ease-default);
+}
